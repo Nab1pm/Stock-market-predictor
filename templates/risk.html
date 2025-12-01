@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Risk Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: #1d4ed8;
+      --error: #f97373;
+      --border: #374151;
+    }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(1000px 700px at 80% -10%, #1f2937 0%, #0f172a 40%) fixed,
+                  radial-gradient(800px 600px at 10% 110%, #111827 0%, #020617 55%) fixed,
+                  var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(145deg, #020617, #020617 25%, #020617 50%, #020617 75%, #020617);
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.7);
+      padding: 24px 22px 20px;
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 28px; }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .logo-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #3b82f6);
+      box-shadow: 0 8px 25px rgba(56,189,248,0.5);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 4px 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    form {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .question {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 14px 14px 10px;
+    }
+
+    .question-title {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    .question label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      cursor: pointer;
+      color: #e5e7eb;
+    }
+
+    .question input[type="radio"] {
+      margin-right: 6px;
+      accent-color: var(--accent);
+    }
+
+    .horizon-block {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 14px;
+      margin-top: 4px;
+    }
+
+    .horizon-label {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      max-width: 140px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    button[type="submit"] {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(37,99,235,0.45);
+      transition: transform 0.05s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button[type="submit"]:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 14px 28px rgba(37,99,235,0.55);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(1px);
+      box-shadow: 0 8px 18px rgba(37,99,235,0.5);
+    }
+
+    .flash-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 10px;
+    }
+
+    .flash-item {
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid #22c55e33;
+      background: rgba(22,163,74,0.12);
+      color: #bbf7d0;
+    }
+
+    .flash-item.error {
+      border-color: #f97373;
+      background: rgba(239,68,68,0.12);
+      color: #fecaca;
+    }
+    .home-btn {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  background: #3b82f6;
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background .15s ease;
+  box-shadow: 0 4px 12px rgba(59,130,246,0.35);
+}
+
+.home-btn:hover {
+  background: #0f4ac8;
+}
+
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: 
+      
+  </style>
+</head>
+<body>
+    <body>
+
+  <!-- 🔹 HOME BUTTON (top-left) -->
+  <a href="{{ url_for('home') }}" class="home-btn">Home</a>
+
+  <main class="card" aria-labelledby="title">
+
+  <main class="card" aria-labelledby="title">
+    <header class="header">
+      <div class="logo-dot" aria-hidden="true"></div>
+      <div>
+        <h1 id="title">Investment Risk Questionnaire</h1>
+        <p class="subtitle">
+          Answer a few quick questions so we can understand how much risk you are comfortable taking with your investments.
+        </p>
+      </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for category, msg in messages %}
+            <li class="flash-item {% if category == 'error' %}error{% endif %}">
+              {{ msg }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+      <section class="question">
+        <p class="question-title">
+          1. How would you feel if your investments fell 15% in one year?
+        </p>
+        <label><input type="radio" name="q1" value="1"> Very anxious, maybe even sell some</label>
+        <label><input type="radio" name="q1" value="2"> Quite worried</label>
+        <label><input type="radio" name="q1" value="3"> Uncomfortable but I’d hold</label>
+        <label><input type="radio" name="q1" value="4"> Not too concerned</label>
+        <label><input type="radio" name="q1" value="5"> I’d see it as a buying opportunity</label>
+      </section>
+
+      <section class="question">
+        <p class="question-title">
+          2. What is more important, making the most money with the most risk or avoiding losses and slowlly building wealth
+        </p>
+        <label><input type="radio" name="q2" value="1"> Avoiding losses is everything</label>
+        <label><input type="radio" name="q2" value="2"> Mostly avoiding losses</label>
+        <label><input type="radio" name="q2" value="3"> Balanced</label>
+        <label><input type="radio" name="q2" value="4"> Mostly growth</label>
+        <label><input type="radio" name="q2" value="5"> Maximising growth is everything</label>
+      </section>
+
+      <section class="question">
+        <p class="question-title">
+          3. If a stock dropped 10% shortly after you bought it, what would you most likely do?
+        </p>
+        <label><input type="radio" name="q3" value="1"> Sell immediately</label>
+        <label><input type="radio" name="q3" value="2"> Sell part of it</label>
+        <label><input type="radio" name="q3" value="3"> Do nothing</label>
+        <label><input type="radio" name="q3" value="4"> Consider buying more</label>
+        <label><input type="radio" name="q3" value="5"> Buy the dip</label>
+      </section>
+
+      <section class="question">
+        <p class="question-title">
+          4. How would you describe your knowledge of investing?
+        </p>
+        <label><input type="radio" name="q4" value="1"> Very low</label>
+        <label><input type="radio" name="q4" value="2"> Basic</label>
+        <label><input type="radio" name="q4" value="3"> Average</label>
+        <label><input type="radio" name="q4" value="4"> Good</label>
+        <label><input type="radio" name="q4" value="5"> Very strong</label>
+      </section>
+
+      <section class="question">
+        <p class="question-title">
+          5. How comfortable are you with short term volatility?
+        </p>
+        <label><input type="radio" name="q5" value="1"> Not comfortable at all</label>
+        <label><input type="radio" name="q5" value="2"> Slightly comfortable</label>
+        <label><input type="radio" name="q5" value="3"> Moderately comfortable</label>
+        <label><input type="radio" name="q5" value="4"> Quite comfortable</label>
+        <label><input type="radio" name="q5" value="5"> Very comfortable</label>
+      </section>
+
+
+
+      <button type="submit">Save risk profile</button>
+
+
+    </form>
+  </main>
+</body>
+</body>
+</html>

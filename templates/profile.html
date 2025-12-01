@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+        }
+        .profile-card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            width: 380px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .info {
+            background: #334155;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        .label {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .logout-btn,
+        .home-btn {
+            width: 48%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .logout-btn {
+            background: #bb2c2c;
+            color: white;
+        }
+        .logout-btn:hover {
+            background: #e82929;
+        }
+        .home-btn {
+            background: #3b82f6;
+            color: white;
+        }
+        .home-btn:hover {
+            background: #2563eb;
+        }
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .risk-link {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .risk-link:hover {
+            background: #2563eb;
+        }
+
+        
+        .watchlist-header {
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .watchlist-box {
+            background:#334155;
+            padding:12px;
+            border-radius:6px;
+            font-size: 0.92rem;
+        }
+        .watchlist-row {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:4px;
+        }
+        .watchlist-row span.ticker {
+            font-weight:bold;
+        }
+        .watchlist-row button {
+            border:none;
+            border-radius:4px;
+            cursor:pointer;
+            font-size:0.8rem;
+            padding:4px 8px;
+        }
+        .btn-delete {
+            background:#ef4444;
+            color:white;
+        }
+        .btn-predict {
+            background:#10b981;
+            color:white;
+            margin-right:4px;
+        }
+        .btn-add {
+            background:#3b82f6;
+            color:white;
+            margin-left:4px;
+        }
+        .chg-pos { color: #22c55e; }
+        .chg-neg { color: #ef4444; }
+        .chg-flat { color: #e5e7eb; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal {
+            background:#1e293b;
+            border-radius:10px;
+            padding:20px;
+            width:300px;
+            box-shadow:0 0 20px rgba(0,0,0,0.4);
+        }
+        .modal h3 {
+            margin-top:0;
+            margin-bottom:10px;
+        }
+        .modal button {
+            margin-top:15px;
+            width:100%;
+            padding:8px;
+            border:none;
+            border-radius:6px;
+            background:#3b82f6;
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+        }
+        .modal button:hover {
+            background:#2563eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-card">
+        <h2>{{ user.username }}</h2>
+
+        <div class="info">
+            <div class="label">First Name</div>
+            {{ user.first_name }}
+        </div>
+
+        <div class="info">
+            <div class="label">Last Name</div>
+            {{ user.last_name }}
+        </div>
+
+        <div class="info">
+            <div class="label">Email</div>
+            {{ user.email }}
+        </div>
+
+        <div class="info">
+            <div class="label">Risk Profile</div>
+
+            <a href="{{ url_for('risk') }}" class="risk-link">
+                Set / update risk profile
+            </a>
+        </div>
+
+        <div class="info" id="riskMatchBox">
+            <div class="label">Watchlist vs Risk Tolerance</div>
+            <div id="riskMatchContent">Loading risk analysis...</div>
+        </div>
+
+        <div class="btn-row">
+            <form action="{{ url_for('home') }}" style="margin:0; width:100%;">
+                <button class="home-btn" type="submit">Home</button>
+            </form>
+            <form action="{{ url_for('logout') }}" style="margin:0; width:100%;">
+                <button class="logout-btn" type="submit">Logout</button>
+            </form>
+        </div>
+
+        
+        <div class="watchlist-header">Watchlist</div>
+        <div id="watchlistBox" class="watchlist-box"></div>
+
+        <div style="margin-top:8px;">
+            <input type="text" id="tickerInput" placeholder="Add ticker..." style="width:70%; padding:8px; border-radius:6px; border:none; background:#0f172a; color:white;">
+            <button onclick="add()" style="padding:8px 10px; border:none; border-radius:6px; background:#3b82f6; color:white; cursor:pointer;">Add</button>
+        </div>
+
+        
+        <div class="watchlist-header" style="margin-top:16px;">Recommended for Your Risk Profile</div>
+        <div id="recommendedBox" class="watchlist-box"></div>
+    </div>
+    
+    
+    <div id="predictModalBackdrop" class="modal-backdrop">
+        <div class="modal">
+            <h3 id="modalTitle">Prediction</h3>
+            <div id="modalBody" style="font-size:0.95rem;"></div>
+            <button type="button" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+    
+    async function loadWatchlist() {
+      const res = await fetch("/api/watchlist");
+      const items = await res.json();
+
+      const box = document.getElementById("watchlistBox");
+
+      if (!items.length) {
+        box.innerHTML = "<i>No tickers added yet</i>";
+        return;
+      }
+
+      box.innerHTML = items.map(i => {
+        
+        let priceText = "N/A";
+        if (i.price !== null && i.price !== undefined) {
+          const p = Number(i.price);
+          priceText = isNaN(p) ? "N/A" : p.toFixed(2);
+        }
+
+        
+        let changeText = "";
+        let changeClass = "";
+        if (i.change !== null && i.change !== undefined && i.pct_change !== null && i.pct_change !== undefined) {
+          const c = Number(i.change);
+          const pct = Number(i.pct_change);
+          const sign = c > 0 ? "+" : "";
+          changeText = `${sign}${c.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+          if (c > 0) changeClass = "chg-pos";
+          else if (c < 0) changeClass = "chg-neg";
+          else changeClass = "chg-flat";
+        } else {
+          changeText = "—";
+          changeClass = "chg-flat";
+        }
+
+        return `
+          <div class="watchlist-row">
+            <div>
+              <span class="ticker">${i.ticker}</span>
+              <span style="margin-left:6px;">$${priceText}</span>
+              <span class="${changeClass}" style="margin-left:8px; font-size:0.9em;">
+                ${changeText}
+              </span>
+            </div>
+            <div>
+              <button class="btn-predict" onclick="predictTicker('${i.ticker}')">Predict</button>
+              <button class="btn-delete" onclick="removeItem(${i.id})">remove</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addTicker(ticker) {
+      if (!ticker) return;
+      await fetch("/api/watchlist", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ticker})
+      });
+    }
+
+    async function add() {
+      const input = document.getElementById("tickerInput");
+      const ticker = input.value.trim().toUpperCase();
+      if (!ticker) return;
+
+      await addTicker(ticker);
+      input.value = "";
+      loadWatchlist();
+    }
+
+    async function removeItem(id) {
+      await fetch(`/api/watchlist/${id}`, {method: "DELETE"});
+      loadWatchlist();
+    }
+
+    
+    async function loadRecommended() {
+      const box = document.getElementById("recommendedBox");
+      box.innerHTML = "<i>Loading...</i>";
+
+      try {
+        const res = await fetch("/api/recommended");
+        const data = await res.json();
+
+        if (!res.ok) {
+          box.innerHTML = data.error ? ("<i>" + data.error + "</i>") : "<i>Could not load recommendations.</i>";
+          return;
+        }
+
+        const items = data.stocks || [];
+        if (!items.length) {
+          box.innerHTML = "<i>No recommendations available.</i>";
+          return;
+        }
+
+        box.innerHTML = items.map(i => {
+          let priceText = "N/A";
+          if (i.price !== null && i.price !== undefined) {
+            const p = Number(i.price);
+            priceText = isNaN(p) ? "N/A" : p.toFixed(2);
+          }
+
+          let changeText = "";
+          let changeClass = "";
+          if (i.change !== null && i.change !== undefined && i.pct_change !== null && i.pct_change !== undefined) {
+            const c = Number(i.change);
+            const pct = Number(i.pct_change);
+            const sign = c > 0 ? "+" : "";
+            changeText = `${sign}${c.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+            if (c > 0) changeClass = "chg-pos";
+            else if (c < 0) changeClass = "chg-neg";
+            else changeClass = "chg-flat";
+          } else {
+            changeText = "—";
+            changeClass = "chg-flat";
+          }
+
+          return `
+            <div class="watchlist-row">
+              <div>
+                <span class="ticker">${i.ticker}</span>
+                <span style="margin-left:6px;">$${priceText}</span>
+                <span class="${changeClass}" style="margin-left:8px; font-size:0.9em;">
+                  ${changeText}
+                </span>
+              </div>
+              <div>
+                <button class="btn-predict" onclick="predictTicker('${i.ticker}')">Predict</button>
+                <button class="btn-add" onclick="addFromRecommended('${i.ticker}')">Add</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = "<i>Error: " + e.message + "</i>";
+      }
+    }
+
+    async function addFromRecommended(ticker) {
+      await addTicker(ticker);
+      loadWatchlist();   
+    }
+
+    
+    async function loadRiskMatch() {
+      const box = document.getElementById("riskMatchContent");
+      try {
+        const res = await fetch("/api/watchlist-risk");
+        const data = await res.json();
+
+        if (!res.ok) {
+          box.textContent = data.error || ("Error: " + res.status);
+          return;
+        }
+
+        if (data.portfolioRiskScore === null) {
+          box.textContent = data.message || "No risk information available.";
+          return;
+        }
+
+        const u = data.userRiskScore;
+        const p = data.portfolioRiskScore;
+        box.innerHTML = `
+          <div>Watchlist risk score: <strong>${p}</strong> / 5</div>
+          <div style="font-size:0.85rem; margin-top:4px;">
+            User risk score: <strong>${u}</strong> / 5
+          </div>
+          <div style="font-size:0.85rem; margin-top:4px;">
+            ${data.message}
+          </div>
+        `;
+      } catch (e) {
+        box.textContent = "Error: " + e.message;
+      }
+    }
+
+    
+    function openModal(title, body) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").textContent = body;
+      document.getElementById("predictModalBackdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("predictModalBackdrop").style.display = "none";
+    }
+
+    async function predictTicker(ticker) {
+      openModal(`Prediction for ${ticker}`, "Loading prediction...");
+
+      try {
+        const res = await fetch("/api/predict?ticker=" + encodeURIComponent(ticker));
+        if (!res.ok) {
+          let msg = "Request failed with status " + res.status;
+          try {
+            const data = await res.json();
+            if (data && data.error) msg = data.error;
+          } catch(e) {}
+          openModal(`Prediction for ${ticker}`, "Error: " + msg);
+          return;
+        }
+        const data = await res.json();
+        const pr = typeof data.predictedReturn === "number"
+          ? data.predictedReturn.toFixed(2)
+          : String(data.predictedReturn);
+
+        openModal(
+          `Prediction for ${data.ticker || ticker}`,
+          `Predicted next-year return: ${pr}%`
+        );
+      } catch (err) {
+        openModal(`Prediction for ${ticker}`, "Error: " + err.message);
+      }
+    }
+
+    
+    loadWatchlist();
+    loadRecommended();
+    loadRiskMatch();
+    setInterval(loadWatchlist, 30000);
+    </script>
+
+</body>
+</html>

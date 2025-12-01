@@ -1,0 +1,249 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stock Return Predictor</title>
+    <style>
+      :root {
+        --bg: #0f1221;
+        --card: #161a2f;
+        --text: #e7eaf6;
+        --muted: #aeb6d9;
+        --accent: #6cb4ff;
+        --accent-2: #9be0ff;
+        --ring: #6cb4ff66;
+        --error: #ff6b6b;
+        --ok: #19d27e;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans";
+        color: var(--text);
+        background: radial-gradient(1200px 800px at 80% -10%, #1f2450 0%, #0f1221 40%) fixed,
+                    radial-gradient(800px 600px at 10% 110%, #1a1f40 0%, #0f1221 45%) fixed,
+                    var(--bg);
+      }
+      .container {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+      }
+      .card {
+        width: 100%;
+        max-width: 560px;
+        background: linear-gradient(180deg, #1b2040 0%, #161a2f 100%);
+        border: 1px solid #27305e;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 10px 35px #0006, inset 0 1px 0 #ffffff0d;
+      }
+      .header {
+        display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+      }
+      .logo {
+        width: 36px; height: 36px; border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        box-shadow: 0 8px 25px #6cb4ff55, inset 0 0 0 2px #ffffff26;
+      }
+      h1 { font-size: 1.15rem; margin: 0; letter-spacing: 0.5px; }
+      .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+      form { display: grid; gap: 12px; margin-top: 6px; }
+      label { font-weight: 600; font-size: 0.92rem; color: #d7dcff; }
+      .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+      input[type="text"]{
+        width: 100%; padding: 14px 14px; border-radius: 12px;
+        border: 1px solid #2b3568; background: #111633; color: var(--text);
+        font-size: 1rem; letter-spacing: 0.5px; outline: none; text-transform: uppercase;
+        transition: box-shadow .15s ease, border-color .15s ease, transform .04s ease;
+      }
+      input[type="text"]:focus{ border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+
+      button{
+        padding: 0 18px; min-width: 140px; height: 48px; border-radius: 12px;
+        border: 1px solid #2b3568; background: linear-gradient(180deg, #2a74ff, #1b58d6);
+        color: white; font-weight: 700; font-size: 0.98rem; cursor: pointer;
+        box-shadow: 0 10px 20px #2a74ff44, inset 0 1px 0 #ffffff55;
+        transition: transform .04s ease, filter .15s ease, opacity .15s ease;
+      }
+      button:active{ transform: translateY(1px); }
+      button[disabled]{ opacity: .65; cursor: not-allowed; }
+
+      .hint { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+      .error { color: var(--error); font-size: 0.9rem; min-height: 1.2em; }
+
+      .result {
+        margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+        border: 1px dashed #33407a; background: #0f1430aa; color: #cad3ff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 0.95rem; display: none; white-space: pre-wrap;
+      }
+      .result.ok { border-color: #1e6f5c; background: #0e1622; }
+      .footer { margin-top: 14px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+
+      .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+      .chip{
+        padding: 6px 10px; border: 1px solid #2b3568; color: #dbe5ff; background: #111633;
+        border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+      }
+      .chip:hover{ border-color: var(--accent); }
+    </style>
+  </head>
+  <body>
+  <a href="/login">
+    <button style="background:#6cb4ff;color:black;padding:10px 14px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;">
+      Login
+    </button>
+  </a>
+
+  {% if session.username %}
+Logged in as: 
+<a href="{{ url_for('profile') }}" style="text-decoration:none; font-weight:600; color:#4a6fff;">
+    {{ session.username }}
+</a>
+    <a href="/logout"><button>Logout</button></a>
+  {% endif %}
+
+    <main class="container">
+      <section class="card" role="form" aria-labelledby="title">
+        <div class="header">
+          <div class="logo" aria-hidden="true"></div>
+          <h1 id="title">Stock Return Predictor</h1>
+        </div>
+        <p class="sub">Enter a stock ticker symbol (e.g., <strong>AAPL</strong>, <strong>MSFT</strong>, <strong>TSLA</strong>)<code>/api/predict</code> </p>
+
+        <form id="tickerForm" novalidate>
+          <label for="ticker">Ticker</label>
+          <div class="row">
+            <input
+              id="ticker"
+              name="ticker"
+              type="text"
+              inputmode="latin"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="AAPL"
+              aria-describedby="hint"
+              aria-invalid="false"
+              maxlength="12"
+              required
+              pattern="^[A-Za-z.^\-]{1,12}$"
+            />
+            <button id="submitBtn" type="submit">Predict</button>
+          </div>
+          <div id="hint" class="hint">US: <code>AAPL</code>, <code>NVDA</code> • Index: <code>^GSPC</code> • London: <code>VOD.L</code> • Crypto: <code>BTC-USD</code></div>
+          <div id="error" class="error" role="alert" aria-live="polite"></div>
+        </form>
+
+        <div id="result" class="result" aria-live="polite"></div>
+
+        <div class="examples" aria-label="Examples">
+          <button class="chip" data-example="AAPL">AAPL</button>
+          <button class="chip" data-example="NVDA">NVDA</button>
+          <button class="chip" data-example="TSLA">TSLA</button>
+          <button class="chip" data-example="^GSPC">^GSPC</button>
+          <button class="chip" data-example="VOD.L">VOD.L</button>
+          <button class="chip" data-example="BTC-USD">BTC-USD</button>
+        </div>
+
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('tickerForm');
+      const input = document.getElementById('ticker');
+      const error = document.getElementById('error');
+      const result = document.getElementById('result');
+      const chips = document.querySelectorAll('.chip');
+      const submitBtn = document.getElementById('submitBtn');
+
+      
+      window.addEventListener('load', () => input.focus());
+      input.addEventListener('focus', () => input.select());
+
+      
+      input.addEventListener('input', () => {
+        input.value = input.value.toUpperCase();
+        error.textContent = '';
+        input.setAttribute('aria-invalid', 'false');
+      });
+
+      
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          input.value = chip.dataset.example.toUpperCase();
+          error.textContent = '';
+          input.setAttribute('aria-invalid', 'false');
+          input.focus();
+        });
+      });
+
+      async function callPredict(ticker){
+        const url = '/api/predict?ticker=' + encodeURIComponent(ticker);
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) {
+          
+          let msg = 'Request failed with status ' + res.status;
+          try {
+            const data = await res.json();
+            if (data && data.error) msg = data.error;
+          } catch(_){}
+          throw new Error(msg);
+        }
+        return res.json();
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        result.style.display = 'none';
+        result.classList.remove('ok');
+        result.textContent = '';
+
+        const ticker = (input.value || '').trim().toUpperCase();
+        const valid = input.checkValidity();
+
+        if (!ticker) {
+          error.textContent = 'Please enter a ticker.';
+          input.setAttribute('aria-invalid', 'true');
+          return;
+        }
+        if (!valid) {
+          error.textContent = 'Invalid format';
+          input.setAttribute('aria-invalid', 'true');
+          return;
+        }
+
+        
+        error.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Predicting…';
+        result.style.display = 'block';
+        result.textContent = 'Loading prediction…';
+
+        try {
+          const data = await callPredict(ticker);
+          
+          const pr = typeof data.predictedReturn === 'number'
+            ? data.predictedReturn.toFixed(2)
+            : String(data.predictedReturn);
+
+          result.classList.add('ok');
+          result.textContent =
+  `Ticker: ${data.ticker}
+  Predicted next-year return: ${pr}%`;
+        } catch (err) {
+          result.classList.remove('ok');
+          result.textContent = 'Error: ' + err.message;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Predict';
+        }
+      });
+    </script>
+  </body>
+  </html>
